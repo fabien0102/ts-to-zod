@@ -1808,6 +1808,45 @@ describe("generateZodSchema", () => {
     `);
   });
 
+  it("should deal with @default with negative numbers in an array value", () => {
+    const source = `export interface WithNegativeArrayDefault {
+      /**
+       * @default [-180, 180]
+       */
+      range: [number, number];
+    }`;
+    expect(generate(source)).toMatchInlineSnapshot(`
+      "export const withNegativeArrayDefaultSchema = z.object({
+          /**
+           * @default [-180, 180]
+           */
+          range: z.tuple([z.number(), z.number()]).default([-180, 180])
+      });"
+    `);
+  });
+
+  it("should deal with @default with negative numbers in an object value", () => {
+    const source = `export interface WithNegativeObjectDefault {
+      /**
+       * @default { "min": -1.5, "nested": { "offsets": [-2, 0] } }
+       */
+      bounds: { min: number; nested: { offsets: number[] } };
+    }`;
+    expect(generate(source)).toMatchInlineSnapshot(`
+      "export const withNegativeObjectDefaultSchema = z.object({
+          /**
+           * @default { "min": -1.5, "nested": { "offsets": [-2, 0] } }
+           */
+          bounds: z.object({
+              min: z.number(),
+              nested: z.object({
+                  offsets: z.array(z.number())
+              })
+          }).default({ "min": -1.5, "nested": { "offsets": [-2, 0] } })
+      });"
+    `);
+  });
+
   it("should deal with @default with object value", () => {
     const source = `export interface WithObjectDefault {
       /**

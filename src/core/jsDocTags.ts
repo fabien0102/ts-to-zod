@@ -377,14 +377,7 @@ export function jsDocTagToZodProperties(
           : jsDocTags.default === false
             ? [f.createFalse()]
             : typeof jsDocTags.default === "number"
-              ? jsDocTags.default < 0
-                ? [
-                    f.createPrefixUnaryExpression(
-                      ts.SyntaxKind.MinusToken,
-                      f.createNumericLiteral(Math.abs(jsDocTags.default))
-                    ),
-                  ]
-                : [f.createNumericLiteral(jsDocTags.default)]
+              ? [createNumberExpression(jsDocTags.default)]
               : jsDocTags.default === null
                 ? [f.createNull()]
                 : Array.isArray(jsDocTags.default)
@@ -507,13 +500,24 @@ function withErrorMessage(expression: ts.Expression, errorMessage?: string) {
   return [expression];
 }
 
+// `createNumericLiteral` rejects negative values: a negative number has to be
+// a unary minus applied to its absolute value.
+function createNumberExpression(value: number): ts.Expression {
+  return value < 0
+    ? f.createPrefixUnaryExpression(
+        ts.SyntaxKind.MinusToken,
+        f.createNumericLiteral(Math.abs(value))
+      )
+    : f.createNumericLiteral(value);
+}
+
 // Helper function to create an array literal expression
 function createArrayLiteralExpression(
   arr: JsonValue[]
 ): ts.ArrayLiteralExpression {
   const elements = arr.map((item) => {
     if (typeof item === "string") return f.createStringLiteral(item);
-    if (typeof item === "number") return f.createNumericLiteral(item);
+    if (typeof item === "number") return createNumberExpression(item);
     if (typeof item === "boolean")
       return item ? f.createTrue() : f.createFalse();
     if (item === null) return f.createNull();
@@ -538,7 +542,7 @@ function createObjectLiteralExpression(
     if (typeof value === "number")
       return f.createPropertyAssignment(
         propertyName,
-        f.createNumericLiteral(value)
+        createNumberExpression(value)
       );
     if (typeof value === "boolean")
       return f.createPropertyAssignment(
