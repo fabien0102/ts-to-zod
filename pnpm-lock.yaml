@@ -22,9 +22,6 @@ importers:
       listr2:
         specifier: ^9.0.4
         version: 9.0.4
-      slash:
-        specifier: ^5.1.0
-        version: 5.1.0
       text-case:
         specifier: ^1.2.4
         version: 1.2.4
@@ -3247,13 +3244,6 @@ packages:
         integrity: sha512-bLGGlR1QxBcynn2d5YmDX4MGjlZvy2MRBDRNHLJ8VI6l6+9FUiyTFNJ0IveOSP0bcXgVDPRcfGqA0pjaqUpfVg==,
       }
 
-  slash@5.1.0:
-    resolution:
-      {
-        integrity: sha512-ZA6oR3T/pEyuqwMgAKT0/hAv8oAXckzbkmR0UkUosQ+Mc4RxGoJkRmwHgHufaenlyAgE1Mxgpdcrf75y6XcnDg==,
-      }
-    engines: { node: ">=14.16" }
-
   slice-ansi@7.1.2:
     resolution:
       {
@@ -5857,8 +5847,6 @@ snapshots:
   signal-exit@4.1.0: {}
 
   sisteransi@1.0.5: {}
-
-  slash@5.1.0: {}
 
   slice-ansi@7.1.2:
     dependencies:

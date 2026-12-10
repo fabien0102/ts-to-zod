@@ -6,7 +6,6 @@ import { writeFile, readFile, rename } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import * as prompt from "@clack/prompts";
 import { join, normalize, parse, relative } from "path";
-import slash from "slash";
 import ts from "typescript";
 import type { Config, TsToZodConfig, InputOutputMapping } from "./config.js";
 import {
@@ -20,6 +19,7 @@ import {
   areImportPathsEqualIgnoringExtension,
   getImportPath,
 } from "./utils/getImportPath.js";
+import { toUnixPath } from "./utils/toUnixPath.js";
 import * as worker from "./worker/index.js";
 import z from "zod";
 
@@ -70,7 +70,7 @@ try {
   // We are doing this here to be able to infer the `flags` & `usage` in the cli help
   if (hasConfigFile) {
     const rawConfig = await import(
-      slash(relative(import.meta.dirname, configPath))
+      toUnixPath(relative(import.meta.dirname, configPath))
     );
     config = tsToZodConfigSchema.parse(rawConfig.default);
     if (Array.isArray(config)) {
@@ -260,9 +260,10 @@ class TsToZod extends Command {
       this.log("\nWatching for changes…");
       chokidar.watch(inputs).on("change", async (path) => {
         console.clear();
-        this.log(`Changes detected in "${slash(path)}"`);
+        const unixPath = toUnixPath(path);
+        this.log(`Changes detected in "${unixPath}"`);
         const config = Array.isArray(fileConfig)
-          ? fileConfig.find((i) => i.input === slash(path))
+          ? fileConfig.find((i) => i.input === unixPath)
           : fileConfig;
 
         const tasks = new Listr(
