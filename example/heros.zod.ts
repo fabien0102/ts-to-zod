@@ -2,8 +2,12 @@
 import { z } from "zod";
 import {
   type Villain,
+  type Recruit,
   type EvilPlan,
   type EvilPlanDetails,
+  type Mentor,
+  type MentorBase,
+  type HeroRole,
   EnemyPower,
 } from "./heros.js";
 
@@ -50,14 +54,14 @@ export const supermanInvinciblePowerSchema =
 
 export const personTupleSchema = z.tuple([personSchema]).rest(personSchema);
 
-export const villainSchema: z.ZodSchema<Villain> = z.lazy(() =>
+export const villainSchema = z.lazy(() =>
   z.object({
     name: z.string(),
     powers: z.array(enemyPowerSchema),
     friends: z.array(villainSchema),
     canBeTrusted: z.never(),
   })
-);
+) as z.ZodSchema<Villain> & z.core.$ZodTypeDiscriminable;
 
 export const storySchema = z.tuple([z.string(), z.array(z.string())]);
 
@@ -95,6 +99,24 @@ export const getSupermanSkillSchema = z.function({
   output: z.string(),
 });
 
+export const sidekickSchema = z.object({
+  level: z.literal("sidekick"),
+  name: z.string(),
+});
+
+export const recruitSchema = z.lazy(() =>
+  z.object({
+    level: z.literal("recruit"),
+    name: z.string(),
+    recruits: z.array(recruitSchema).optional(),
+  })
+) as z.ZodSchema<Recruit> & z.core.$ZodTypeDiscriminable;
+
+export const heroTierSchema = z.discriminatedUnion("level", [
+  sidekickSchema,
+  recruitSchema,
+]);
+
 export const heroContactSchema = z.object({
   email: z.email(),
   name: z.string().min(2).max(50),
@@ -108,17 +130,35 @@ export const heroContactSchema = z.object({
 
 export const supermanEnemySchema = supermanSchema.shape.enemies.valueType;
 
-export const evilPlanSchema: z.ZodSchema<EvilPlan> = z.lazy(() =>
+export const evilPlanSchema = z.lazy(() =>
   z.object({
     owner: villainSchema,
     description: z.string(),
     details: evilPlanDetailsSchema,
   })
-);
+) as z.ZodSchema<EvilPlan> & z.core.$ZodTypeDiscriminable;
 
-export const evilPlanDetailsSchema: z.ZodSchema<EvilPlanDetails> = z.lazy(() =>
+export const evilPlanDetailsSchema = z.lazy(() =>
   z.object({
     parent: evilPlanSchema,
     steps: z.array(z.string()),
   })
-);
+) as z.ZodSchema<EvilPlanDetails> & z.core.$ZodTypeDiscriminable;
+
+export const mentorSchema = z.lazy(() =>
+  z.object({
+    level: z.literal("mentor"),
+    name: z.string(),
+    base: mentorBaseSchema.optional(),
+  })
+) as z.ZodSchema<Mentor> & z.core.$ZodTypeDiscriminable;
+
+export const mentorBaseSchema = z.lazy(() =>
+  z.object({
+    mentor: mentorSchema.optional(),
+  })
+) as z.ZodSchema<MentorBase> & z.core.$ZodTypeDiscriminable;
+
+export const heroRoleSchema = z.lazy(() =>
+  z.discriminatedUnion("level", [sidekickSchema, mentorSchema])
+) as z.ZodSchema<HeroRole> & z.core.$ZodTypeDiscriminable;

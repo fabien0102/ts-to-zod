@@ -101,6 +101,41 @@ export type GetSupermanSkill = (
   withKryptonite?: boolean
 ) => string;
 
+export type Sidekick = {
+  level: "sidekick";
+  name: string;
+};
+
+export type Mentor = {
+  level: "mentor";
+  name: string;
+  base?: MentorBase;
+};
+
+export type MentorBase = {
+  mentor?: Mentor;
+};
+
+export type Recruit = {
+  level: "recruit";
+  name: string;
+  recruits?: Recruit[];
+};
+
+/**
+ * Either a sidekick or a mentor.
+ *
+ * @discriminator level
+ */
+export type HeroRole = Sidekick | Mentor;
+
+/**
+ * Either a sidekick or a recruit (a self-recursive type).
+ *
+ * @discriminator level
+ */
+export type HeroTier = Sidekick | Recruit;
+
 export interface HeroContact {
   /**
    * The email of the hero.
