@@ -35,6 +35,12 @@ export type Exported = z.infer<typeof generated.exportedSchema>;
 
 export type GetSupermanSkill = z.infer<typeof generated.getSupermanSkillSchema>;
 
+export type Sidekick = z.infer<typeof generated.sidekickSchema>;
+
+export type Recruit = z.infer<typeof generated.recruitSchema>;
+
+export type HeroTier = z.infer<typeof generated.heroTierSchema>;
+
 export type HeroContact = z.infer<typeof generated.heroContactSchema>;
 
 export type SupermanEnemy = z.infer<typeof generated.supermanEnemySchema>;
@@ -42,3 +48,9 @@ export type SupermanEnemy = z.infer<typeof generated.supermanEnemySchema>;
 export type EvilPlan = z.infer<typeof generated.evilPlanSchema>;
 
 export type EvilPlanDetails = z.infer<typeof generated.evilPlanDetailsSchema>;
+
+export type Mentor = z.infer<typeof generated.mentorSchema>;
+
+export type MentorBase = z.infer<typeof generated.mentorBaseSchema>;
+
+export type HeroRole = z.infer<typeof generated.heroRoleSchema>;
