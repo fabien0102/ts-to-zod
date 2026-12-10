@@ -1,5 +1,5 @@
-import slash from "slash";
 import { join, normalize, parse, relative } from "path";
+import { toUnixPath } from "./toUnixPath.js";
 
 /**
  * Resolve the path of an import.
@@ -9,7 +9,7 @@ import { join, normalize, parse, relative } from "path";
  * @returns relative path without extension
  */
 export function getImportPath(from: string, to: string) {
-  const relativePath = slash(relative(from, to).slice(1));
+  const relativePath = toUnixPath(relative(from, to).slice(1));
   const { dir, name } = parse(relativePath);
 
   return `${dir}/${name}`;
