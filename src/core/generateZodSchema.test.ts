@@ -1955,6 +1955,86 @@ describe("generateZodSchema", () => {
     `
     );
   });
+
+  it("should preserve decimal values for @minimum, @maximum, @elementMinimum, and @elementMaximum", () => {
+    const source = `export interface Price {
+      /** @minimum 0.01 */
+      amount: number;
+      /** @maximum 99.99 */
+      discount: number;
+      /** @minimum -0.5 */
+      offset: number;
+      /** @maximum Infinity */
+      unbounded: number;
+      /**
+       * @elementMinimum 0.25
+       * @elementMaximum 1.5
+       */
+      weights: number[];
+    }`;
+
+    expect(generate(source)).toMatchInlineSnapshot(`
+      "export const priceSchema = z.object({
+          /** @minimum 0.01 */
+          amount: z.number().min(0.01),
+          /** @maximum 99.99 */
+          discount: z.number().max(99.99),
+          /** @minimum -0.5 */
+          offset: z.number().min(-0.5),
+          /** @maximum Infinity */
+          unbounded: z.number(),
+          /**
+           * @elementMinimum 0.25
+           * @elementMaximum 1.5
+           */
+          weights: z.array(z.number().min(0.25).max(1.5))
+      });"
+    `);
+  });
+
+  it("should escape unescaped forward slashes in @pattern and @elementPattern", () => {
+    const source = `export interface Route {
+      /** @pattern ^/api/ */
+      path: string;
+      /** @pattern ^\\/v1\\/ */
+      escapedPath: string;
+      /** @pattern ^\\\\/raw/ */
+      escapedBackslashPath: string;
+      /** @elementPattern ^/items/ */
+      routes: string[];
+    }`;
+
+    expect(generate(source)).toMatchInlineSnapshot(`
+      "export const routeSchema = z.object({
+          /** @pattern ^/api/ */
+          path: z.string().regex(/^\\/api\\//),
+          /** @pattern ^\\/v1\\/ */
+          escapedPath: z.string().regex(/^\\/v1\\//),
+          /** @pattern ^\\\\/raw/ */
+          escapedBackslashPath: z.string().regex(/^\\\\\\/raw\\//),
+          /** @elementPattern ^/items/ */
+          routes: z.array(z.string().regex(/^\\/items\\//))
+      });"
+    `);
+  });
+
+  it("should not leak JSDoc tags into Record key or value schemas", () => {
+    const source = `export interface Settings {
+      /** @default {"a": 1} */
+      limits?: Record<string, number>;
+      /** @default {"1": 2} */
+      numericLimits?: Record<number, number>;
+    }`;
+
+    expect(generate(source)).toMatchInlineSnapshot(`
+      "export const settingsSchema = z.object({
+          /** @default {"a": 1} */
+          limits: z.record(z.string(), z.number()).optional().default({ "a": 1 }),
+          /** @default {"1": 2} */
+          numericLimits: z.record(z.number(), z.number()).optional().default({ "1": 2 })
+      });"
+    `);
+  });
 });
 
 /**
