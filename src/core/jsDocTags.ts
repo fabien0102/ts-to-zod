@@ -197,12 +197,18 @@ export function getJSDocTags(nodeType: ts.Node, sourceFile: ts.SourceFile) {
         switch (tagName) {
           case "minimum":
           case "maximum":
+          case "elementMinimum":
+          case "elementMaximum": {
+            const parsedValue = Number(value);
+            if (value && Number.isFinite(parsedValue)) {
+              jsDocTags[tagName] = { value: parsedValue, errorMessage };
+            }
+            break;
+          }
           case "minLength":
           case "maxLength":
           case "elementMinLength":
           case "elementMaxLength":
-          case "elementMinimum":
-          case "elementMaximum":
             if (value && !Number.isNaN(parseInt(value))) {
               jsDocTags[tagName] = { value: parseInt(value), errorMessage };
             }
@@ -491,10 +497,15 @@ function createZodRegexProperty(
   regex: string,
   errorMessage?: string
 ): ZodProperty {
+  const escapedRegex = regex.replace(
+    /\\[\s\S]|(\/)/g,
+    (match, slash?: string) => (slash ? "\\/" : match)
+  );
+
   return {
     identifier: "regex",
     expressions: withErrorMessage(
-      f.createRegularExpressionLiteral(`/${regex}/`),
+      f.createRegularExpressionLiteral(`/${escapedRegex}/`),
       errorMessage
     ),
   };
