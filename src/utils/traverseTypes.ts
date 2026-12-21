@@ -57,6 +57,11 @@ export function getReferencedTypeNames(
       handleTypeReferenceNode(typeNode);
     } else if (ts.isArrayTypeNode(typeNode)) {
       handleTypeNode(typeNode.elementType);
+    } else if (
+      ts.isTypeOperatorNode(typeNode) &&
+      typeNode.operator === ts.SyntaxKind.ReadonlyKeyword
+    ) {
+      handleTypeNode(typeNode.type);
     } else if (ts.isTypeLiteralNode(typeNode)) {
       typeNode.forEachChild(visitorExtract);
     } else if (ts.isTupleTypeNode(typeNode)) {
