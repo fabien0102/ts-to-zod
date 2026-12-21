@@ -309,7 +309,21 @@ function buildZodPrimitive({
   }
 
   delete jsDocTags.schema;
-  const generatedSchema = buildZodPrimitiveInternal({ jsDocTags, z, ...rest });
+  const { typeNode } = rest;
+  const isReadonly =
+    ts.isTypeOperatorNode(typeNode) &&
+    typeNode.operator === ts.SyntaxKind.ReadonlyKeyword;
+  let generatedSchema = buildZodPrimitiveInternal({
+    jsDocTags,
+    z,
+    ...rest,
+    typeNode: isReadonly ? typeNode.type : typeNode,
+  });
+  if (isReadonly) {
+    generatedSchema = withZodProperties(generatedSchema, [
+      { identifier: "readonly" },
+    ]);
+  }
 
   // No schema override? Return generated one
   if (!schema) {
