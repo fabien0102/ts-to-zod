@@ -20,6 +20,27 @@ describe("generateZodSchema", () => {
     );
   });
 
+  it("should support @integer on a number alias", () => {
+    const source = `/** @integer */
+    export type Integer = number;`;
+    expect(generate(source)).toContain("export const integerSchema = z.int();");
+    expect(generate(source, "z", true)).toContain(
+      "export const integerSchema = z.number();"
+    );
+  });
+
+  it("should combine integer tags with bounds and optional fields", () => {
+    const source = `export interface Scores {
+      /** @integer @minimum 0 */
+      total?: number;
+      /** @elementInteger */
+      values: number[];
+    }`;
+    const result = generate(source);
+    expect(result).toContain("total: z.int().min(0).optional()");
+    expect(result).toContain("values: z.array(z.int())");
+  });
+
   it("should generate an any schema", () => {
     const source = `export type MyHeroPower = any;`;
     expect(generate(source)).toMatchInlineSnapshot(
