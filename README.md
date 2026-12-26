@@ -76,6 +76,7 @@ List of supported keywords:
 
 | JSDoc keyword                                                                                                              | JSDoc Example              | Generated Zod validator              |
 | -------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------ |
+| `@integer`                                                                                                                 | `@integer`                 | `z.int()`                            |
 | `@minimum {number} [err_msg]`                                                                                              | `@minimum 42`              | `z.number().min(42)`                 |
 | `@maximum {number} [err_msg]`                                                                                              | `@maximum 42 Must be < 42` | `z.number().max(42, "Must be < 42")` |
 | `@minLength {number} [err_msg]`                                                                                            | `@minLength 42`            | `z.string().min(42)`                 |
@@ -236,6 +237,7 @@ Elements of `string` and `number` arrays can be validated using the following JS
 | JSDoc keyword                           |
 | --------------------------------------- |
 | `@elementDescription {value}`           |
+| `@elementInteger`                       |
 | `@elementMinimum {number} [err_msg]`    |
 | `@elementMaximum {number} [err_msg]`    |
 | `@elementMinLength {number} [err_msg]`  |

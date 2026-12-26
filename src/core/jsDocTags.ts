@@ -186,6 +186,12 @@ export function getJSDocTags(nodeType: ts.Node, sourceFile: ts.SourceFile) {
         const tagName = tag.tagName.escapedText.toString();
 
         // Handling "unary operator" tag first (no tag.comment part needed)
+        if (tagName === "integer" || tagName === "elementInteger") {
+          const key = tagName === "integer" ? "format" : "elementFormat";
+          jsDocTags[key] = { value: "int" };
+          return;
+        }
+
         if (tagName === "strict") {
           jsDocTags[tagName] = true;
           return;
