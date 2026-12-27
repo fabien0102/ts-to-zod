@@ -245,6 +245,19 @@ describe("traverseTypes", () => {
       ]);
     });
 
+    it("should extract types from optional and named tuple elements", () => {
+      const source = `
+        export type Team = [SuperHero, Villain?] | [lead: Hero, ...others: Friend[]];`;
+
+      expect(extractNames(source)).toEqual([
+        { name: "Team", partOfQualifiedName: false },
+        { name: "SuperHero", partOfQualifiedName: false },
+        { name: "Villain", partOfQualifiedName: false },
+        { name: "Hero", partOfQualifiedName: false },
+        { name: "Friend", partOfQualifiedName: false },
+      ]);
+    });
+
     it("should extract types from Tuple", () => {
       const source = `
         export interface Person {

@@ -183,6 +183,20 @@ describe("generateZodSchema", () => {
     );
   });
 
+  it("should preserve optional tuple elements", () => {
+    const source = `export type Pair = [number, string?];`;
+    expect(generate(source)).toMatchInlineSnapshot(
+      `"export const pairSchema = z.tuple([z.number(), z.string().optional()]);"`
+    );
+  });
+
+  it("should preserve optional and rest elements in a named tuple", () => {
+    const source = `export type Args = [x: number, y?: string, ...rest: boolean[]];`;
+    expect(generate(source)).toMatchInlineSnapshot(
+      `"export const argsSchema = z.tuple([z.number(), z.string().optional()]).rest(z.boolean());"`
+    );
+  });
+
   it("should generate an empty tuple schema", () => {
     const source = `export type EmptyTuple = [];`;
     expect(generate(source)).toMatchInlineSnapshot(
