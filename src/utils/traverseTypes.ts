@@ -61,7 +61,11 @@ export function getReferencedTypeNames(
       typeNode.forEachChild(visitorExtract);
     } else if (ts.isTupleTypeNode(typeNode)) {
       typeNode.elements.forEach(handleTypeNode);
-    } else if (ts.isRestTypeNode(typeNode)) {
+    } else if (
+      ts.isRestTypeNode(typeNode) ||
+      ts.isOptionalTypeNode(typeNode) ||
+      ts.isNamedTupleMember(typeNode)
+    ) {
       handleTypeNode(typeNode.type);
     } else if (
       ts.isIntersectionTypeNode(typeNode) ||

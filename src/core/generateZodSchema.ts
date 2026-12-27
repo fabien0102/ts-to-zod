@@ -717,29 +717,34 @@ function buildZodPrimitiveInternal({
     const lastItem = typeNode.elements[typeNode.elements.length - 1];
     const restElement =
       lastItem &&
-      ts.isRestTypeNode(lastItem) &&
+      (ts.isRestTypeNode(lastItem) ||
+        (ts.isNamedTupleMember(lastItem) && lastItem.dotDotDotToken)) &&
       ts.isArrayTypeNode(lastItem.type)
         ? lastItem.type.elementType
         : undefined;
 
+    const elements = restElement
+      ? typeNode.elements.slice(0, -1)
+      : typeNode.elements;
+    const values = elements.map((node) => {
+      const named = ts.isNamedTupleMember(node);
+      const optional = ts.isOptionalTypeNode(node);
+
+      return buildZodPrimitive({
+        z,
+        typeNode: named || optional ? node.type : node,
+        isOptional: named ? Boolean(node.questionToken) : optional,
+        jsDocTags: {},
+        sourceFile,
+        dependencies,
+        getDependencyName,
+        skipParseJSDoc,
+        customJSDocFormatTypes,
+      });
+    });
+
     // Handle the rest element
     if (restElement) {
-      const values = typeNode.elements
-        .slice(0, typeNode.elements.length - 1)
-        .map((node) =>
-          buildZodPrimitive({
-            z,
-            typeNode: ts.isNamedTupleMember(node) ? node.type : node,
-            isOptional: false,
-            jsDocTags: {},
-            sourceFile,
-            dependencies,
-            getDependencyName,
-            skipParseJSDoc,
-            customJSDocFormatTypes,
-          })
-        );
-
       zodProperties.unshift({
         identifier: "rest",
         expressions: [
@@ -756,28 +761,8 @@ function buildZodPrimitiveInternal({
           }),
         ],
       });
-
-      return buildZodSchema(
-        z,
-        "tuple",
-        [f.createArrayLiteralExpression(values)],
-        zodProperties
-      );
     }
 
-    const values = typeNode.elements.map((node) =>
-      buildZodPrimitive({
-        z,
-        typeNode: ts.isNamedTupleMember(node) ? node.type : node,
-        isOptional: false,
-        jsDocTags: {},
-        sourceFile,
-        dependencies,
-        getDependencyName,
-        skipParseJSDoc,
-        customJSDocFormatTypes,
-      })
-    );
     return buildZodSchema(
       z,
       "tuple",
