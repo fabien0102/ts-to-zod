@@ -787,7 +787,8 @@ function buildZodPrimitiveInternal({
   }
 
   if (ts.isLiteralTypeNode(typeNode)) {
-    if (ts.isStringLiteral(typeNode.literal)) {
+    // "like" covers backtick strings without substitutions
+    if (ts.isStringLiteralLike(typeNode.literal)) {
       return buildZodSchema(
         z,
         "literal",
