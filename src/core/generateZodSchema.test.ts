@@ -76,6 +76,20 @@ describe("generateZodSchema", () => {
     );
   });
 
+  it("should generate a literal schema (backtick string)", () => {
+    const source = `export type Action = \`move\`;`;
+    expect(generate(source)).toMatchInlineSnapshot(
+      `"export const actionSchema = z.literal("move");"`
+    );
+  });
+
+  it("should generate a union of backtick string literals", () => {
+    const source = `export type Action = \`move\` | \`copy\`;`;
+    expect(generate(source)).toMatchInlineSnapshot(
+      `"export const actionSchema = z.union([z.literal("move"), z.literal("copy")]);"`
+    );
+  });
+
   it("should generate a literal schema (number)", () => {
     const source = `export type IdentitiesCount = 2;`;
     expect(generate(source)).toMatchInlineSnapshot(
