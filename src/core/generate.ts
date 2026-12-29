@@ -227,7 +227,10 @@ export function generate({
         );
         if (!importIdentifier) return;
         if (identifiers) {
-          identifiers.push(importIdentifier);
+          // several references can point to the same imported name
+          if (!identifiers.some(({ name }) => name === importIdentifier.name)) {
+            identifiers.push(importIdentifier);
+          }
         } else {
           importsToKeep.set(node, [importIdentifier]);
         }
