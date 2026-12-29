@@ -873,6 +873,30 @@ describe("generate", () => {
       });
     });
 
+    describe("same imported enum used several times", () => {
+      const sourceText = `
+      import { Type } from "./module";
+
+      export interface A {
+        type: Type.A;
+      }
+
+      export interface B {
+        type: Type.B;
+      }
+      `;
+
+      const { getZodSchemasFile } = generate({
+        sourceText,
+      });
+
+      it("should import the enum only once", () => {
+        expect(getZodSchemasFile("./source")).toContain(
+          `import { Type } from "./module";`
+        );
+      });
+    });
+
     describe("import as extend", () => {
       const sourceText = `
       import * as Person from "person-module";
